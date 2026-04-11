@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Goddess 🌹</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --soft-red: #ff4d4d;
+            --frame-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background-color: #fff8f8;
+            color: #4a4a4a;
+            overflow-x: hidden;
+        }
+        /* --- WEATHER EFFECTS --- */
+        .snow, .rain {
+            position: fixed; top: -10px; 
+            user-select: none; pointer-events: none; 
+            z-index: 9999;
+        }
+        .snow { color: white; animation: fall linear infinite; }
+        .rain {
+            background-color: rgba(255, 255, 255, 0.4);
+            width: 2px; height: 50px;
+            animation: rainfall linear infinite;
+        }
+        @keyframes fall { to { transform: translateY(105vh); } }
+        @keyframes rainfall { to { transform: translateY(105vh); } }
+        /* --- LOGIN SCREEN --- */
+        #login-screen {
+            position: fixed;
+            width: 100%; height: 100vh;
+            background: linear-gradient(135deg, #ffdde1 0%, #ee9ca7 100%);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000;
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 50px 40px; border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+            text-align: center; width: 340px; backdrop-filter: blur(10px);
+        }
+        input {
+            width: 85%; margin: 12px 0; padding: 15px;
+            border-radius: 30px; border: 1px solid transparent;
+            text-align: center; background: #fdf2f2; font-family: 'Nunito', sans-serif;
+            font-weight: 600;
+        }
+        .btn-unlock {
+            background: var(--soft-red); color: white;
+            padding: 15px 40px; border: none; border-radius: 35px;
+            cursor: pointer; font-weight: 800; margin-top: 20px;
+            transition: transform 0.2s;
+        }
+        /* --- MAIN INTERFACE --- */
+        #main-content { display: none; padding: 80px 20px; position: relative; z-index: 1; }
+        .header-text { text-align: center; margin-bottom: 60px; }
+        .header-text h1 { font-weight: 800; font-size: 2.5rem; margin: 0; color: #333; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(var(--base-rot)); }
+            50% { transform: translateY(-15px) rotate(var(--base-rot)); }
+        }
+        .album-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 60px; max-width: 1300px; margin: 0 auto;
+        }
+        .frame {
+            background-color: white;
+            padding: 12px 12px 45px 12px;
+            border-radius: 8px;
+            box-shadow: var(--frame-shadow);
+            cursor: pointer;
+            position: relative;
+            animation: float 4s ease-in-out infinite;
+            will-change: transform;
+        }
+        .frame:hover { transform: scale(1.05) rotate(0deg) !important; z-index: 100; animation-play-state: paused; }
+        .ribbon-loop {
+            position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+            width: 40px; height: 16px; border: 2px solid #8d6e63;
+            border-top-left-radius: 20px; border-top-right-radius: 20px; border-bottom: none;
+        }
+        .photo-wrapper { width: 100%; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 4px; }
+        .frame img { width: 100%; height: 100%; object-fit: cover; }
+        .moment-label { text-align: center; padding-top: 18px; font-weight: 800; color: #555; }
+        
+        /* --- GAME OVERLAY FIX --- */
+        #game-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: none; justify-content: center; align-items: center;
+            z-index: 2000; backdrop-filter: blur(10px);
+            user-select: none; /* Prevents text selection on whole overlay */
+            -webkit-user-select: none;
+        }
+        .game-card { text-align: center; max-width: 450px; width: 85%; padding: 40px; border-radius: 50px; background: white; box-shadow: 0 40px 80px rgba(0,0,0,0.1); }
+        .envelope-wrapper { font-size: 90px; cursor: pointer; margin: 25px 0; display: none; user-select: none; }
+        .letter-content { font-weight: 600; line-height: 1.8; display: none; user-select: none; }
+        .close-btn { margin-top: 40px; cursor: pointer; opacity: 0.4; font-size: 10px; font-weight: 800; text-transform: uppercase; user-select: none; }
+    </style>
+</head>
+<body>
+    <audio id="bgMusic" loop><source src="music.mp3" type="audio/mpeg"></audio>
+    <audio id="snowSound" loop><source src="snowfall.mp3" type="audio/mpeg"></audio>
+    <audio id="frameSound" src="1.mp3"></audio>
+    <audio id="heartSound" src="2.mp3"></audio>
+    <audio id="letterSound" src="3.mp3"></audio>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <h2 style="font-weight: 800; color: #ff4d4d;">Pui Pui Paro Pakhi! 🥹</h2>
+            <p>guess kore username ar pass dite parba? uhu parba na! jaw toitob er theke shune asho ekhoni.</p>
+            <input type="text" id="username" placeholder="Username">
+            <input type="password" id="password" placeholder="Password">
+            <button class="btn-unlock" onclick="checkLogin()">Tip dewww! </button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="header-text">
+            <h1>Tumi onek shundorrr putull 😭</h1>
+            <p>shob gula pic e click koro buriii 😛</p>
+        </div>
+        <div class="album-grid" id="albumGrid"></div>
+    </div>
+
+    <div id="game-overlay">
+        <div class="game-card">
+            <h3 style="font-weight:800; font-size:1.5rem; color:#ff4d4d;">Acchaww Cutieee tuno 🥺</h3>
+            <div id="game-box">
+                <p>tap tap hearttt 5 times pls… i show youuu 🥺✨</p>
+                <div id="heart-target" style="font-size: 60px; cursor: pointer; transition: transform 0.1s; user-select: none;">❤️</div>
+            </div>
+            <div class="envelope-wrapper" id="envelope" onclick="openLetter()">💌</div>
+            <div class="letter-content" id="letterText"></div>
+            <div class="close-btn" onclick="closeGame()">[ Close x ]</div>
+        </div>
+    </div>
+
+    <script>
+        function createWeather() {
+            const snow = document.createElement('div');
+            snow.classList.add('snow');
+            snow.innerHTML = '❄';
+            snow.style.left = Math.random() * 100 + 'vw';
+            snow.style.animationDuration = Math.random() * 1.5 + 1.5 + 's';
+            snow.style.opacity = Math.random();
+            snow.style.fontSize = Math.random() * 10 + 10 + 'px';
+            document.body.appendChild(snow);
+            setTimeout(() => snow.remove(), 3000);
+
+            const rain = document.createElement('div');
+            rain.classList.add('rain');
+            rain.style.left = Math.random() * 100 + 'vw';
+            rain.style.animationDuration = Math.random() * 0.5 + 0.5 + 's';
+            document.body.appendChild(rain);
+            setTimeout(() => rain.remove(), 1000);
+        }
+        setInterval(createWeather, 120);
+
+        const compliments = [
+            "তোমার লাল শাড়ির ভাঁজে আলো ঝরে পড়ে, যেন সন্ধ্যার আকাশ নিজেই নিজেকে স্মরণ করে. তোমার উপস্থিতি সময়ের বুকে নীরবতা গড়ে তোলে, আর আমার হৃদয় সেই নীরবতায় ধীরে ধীরে সরে যায় অদৃশ্য পথে.",
+            "তোমার চোখে আমি দেখি এক অগাধ মহাবিশ্বের দিশা; যেখানে চিন্তার সব সীমানা হারিয়ে যায় নীরব নিশা. তোমার দৃষ্টি যেন অজানা ভাষার গূঢ় প্রতিশ্রুতি দেয়, আর আমি সেই ভাষার ভেতর নিজেকে হারিয়ে ফেলি নির্দিশা.",
+            "তোমার কপালের লাল টিপ যেন অগ্নিময় চিন্তার রেখা, তোমার সৌন্দর্য সেখানে স্থির হয়ে দাঁড়িয়ে থাকে দেখা. আমি তাকিয়ে থাকি, সময় যেন নিজের গতি ভুলে যায়, আর হৃদয় বলে ওঠে-এই সৌন্দর্য কোনোদিন হবে না এথা.",
+            "তোমার চুল বাতাসে দোল খায় অদ্ভুত ছন্দে, যেন কোনো প্রাচীন কবিতা জেগে ওঠে নীরব বন্দে. আমি সেই ছন্দে নিজের অস্তিত্ব হারিয়ে ফেলি ধীরে, আর প্রকৃতি নিজেই তোমাকে লিখে রাখে তার গন্ধে.",
+            "তোমার হাসি, আমার সমস্ত অন্ধকার ভেঙে দেয়, যেন ভোরের আলো নিজেই পৃথিবীকে নতুন রূপে দেয়, আমি সেই আলোয় নিজেকে আবার নতুন করে খুঁজি, আর জীবন থেমে গিয়ে বলে ওঠে; এটাই সত্যের ব্যয়.",
+            "তোমার কণ্ঠহীন উপস্থিতি যেন এক গূঢ় মহাকাব্য, তুমি সেখানে দাঁড়িয়ে হয়ে ওঠে নীরব প্রভাব. আমি সেই মহাকাব্যে নিজের অস্তিত্ব ভুলে যাই, আর সময় বলে; তুমি এখন কেবলই অনুভব.",
+            "তোমার চোখে লক্ষী, আমি দেখি নীরব জলধারার গান, যেখানে প্রতিটি ঢেউ লিখে রাখে অদেখা কোনো মান. আমি সেই জলে নিজের ছায়া খুঁজে পাই বারবার, আর হারিয়ে গিয়ে পাই এক গভীর অচেনা সন্ধান.",
+            "তোমার চুলের ছায়া যেন অন্ধকারের ভেতর আলো, তুমি সেখানে দাঁড়িয়ে করে দেয় সব ব্যথা হালকা আলো. আমি সেই আলোয় নিজের ভেতর নতুন মানুষ খুঁজি, আর বুঝি, জীবন আসলে এক নীরব ভালো.",
+            "তোমার হাসি যেন প্রাচীন কোনো সুরের পুনর্জন্ম, যেখানে প্রতিটি শব্দ হারিয়ে যায়, থাকে শুধু মর্ম. আমি সেই সুরে নিজেকে বারবার ভেঙে গড়ে তুলি, আর অনুভব করি-এটাই জীবনের আসল ধর্ম.",
+            "তুমি আমার চিন্তার ভেতর নীরব স্থিরতা, যেখানে যুক্তি হারিয়ে যায়, জন্ম নেয় কেবল সত্যতা. আমি সেই সত্যের ভেতর নিজেকে খুঁজি প্রতিদিন, আর বুঝি তুমি ছাড়া নেই কোনো পূর্ণতা.",
+            "তোমার চোখ, যেন গভীর সমুদ্রের অজানা ভাষা, যেখানে প্রতিটি ঢেউ লুকিয়ে রাখে এক অনন্ত আশা. আমি ডুবে যাই, ফিরে আসতে চাই না আর কখনো, কারণ সেখানে আমি পাই আমার হারানো বিশ্বাসা.",
+            "তোমার চোখে লুকানো আছে প্রাচীন কোনো নকশা, যেখানে বেদনার মাঝেও জন্ম নেয় শান্তির রক্ষাশা. আমি তাকিয়ে থাকি, ভাষা হারিয়ে যায় ধীরে ধীরে, আর হৃদয় বলে - এটাই সৌন্দর্যের নিখুঁত লক্ষ্যাশা.",
+            "তুমি কোনো রূপ নও, তুমি এক চিরন্তন ধারণা, যেখানে সৌন্দর্য নিজেই হয়ে ওঠে নিজের বর্ণনা. আমি যতই ভাবি, ততই তুমি নতুন হয়ে উঠো, আর চিন্তার ভেতর জেগে ওঠে এক অজানা প্রার্থনা.",
+            "তোমার লাল শাড়ি, যেন সময়ের রক্তিম অধ্যায়, যেখানে প্রতিটি মুহূর্ত লিখে রাখে তার নিজস্ব ছায়া, আমি সেই অধ্যায়ে হারিয়ে যাই ধীরে ধীরে, আর জীবন হয়ে ওঠে এক অদৃশ্য মায়া.",
+            "তোমার নীরব দাঁড়িয়ে থাকা যেন এক পূর্ণ কবিতা, যেখানে শব্দ নয়, অনুভবই লিখে দেয় প্রতিটি গাথিতা, আমি সেই নীরবতায় ডুবে যাই অচেনা গভীরতায়, আর হৃদয় বলে-এখানেই শান্তির সত্যিকারের বিধাতা.",
+            "তোমার লাল শাড়ি যেন রক্তিম আকাশের গোপন ইতিহাস, তুমি সেখানে দাঁড়িয়ে যেন সময়ের শেষ বিশ্বাস, আমি তাকিয়ে থাকি, পৃথিবী ধীরে ধীরে থেমে যায়, আর চোখের ভেতর জন্ম নেয় এক অনন্ত আভাস.",
+            "তোমার নীরবতা আমার কাছে এক মহাজাগতিক ভাষা, যেখানে প্রতিটি শব্দ জন্ম নেয়, আবার মরে প্রত্যাশা. আমি সেই ভাষায় নিজেকে নতুন করে আবিষ্কার করি, আর বুঝি-তুমি শুধু তুমি নও, তুমি এক পরিভাষা.",
+            "শেষে, মিরোমো, তুমি আমার সমস্ত চিন্তার চূড়ান্ত পরিণতি, যেখানে প্রেম নিজেই হয়ে ওঠে নিজের পরিচিতি, আমি লিখে যাই তোমাকে, শেষ নেই এই কবিতার পথে, কারণ তুমি সেই শেষ, যার নেই কোনো সীমিত গতি."
+        ];
+
+        const grid = document.getElementById('albumGrid');
+        for (let i = 1; i <= 18; i++) {
+            const frame = document.createElement('div');
+            frame.className = 'frame';
+            const rot = (Math.random() * 4 - 2).toFixed(2);
+            const startTime = -(Math.random() * 4).toFixed(2); 
+            frame.style.setProperty('--base-rot', `${rot}deg`);
+            frame.style.animationDelay = `${startTime}s`;
+            
+            frame.innerHTML = `<div class="ribbon-loop"></div><div class="photo-wrapper"><img src="photo${i}.jpg"></div><div class="moment-label">memory #${i}</div>`;
+            frame.onclick = () => startMiniGame(i-1);
+            grid.appendChild(frame);
+        }
+
+        function checkLogin() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            const music = document.getElementById('bgMusic');
+            const snowSnd = document.getElementById('snowSound');
+            if(u === "momorara" && p === "06042025") {
+                music.play(); music.volume = 0.4;
+                snowSnd.play(); snowSnd.volume = 0.2;
+                document.getElementById('main-content').style.display = "block";
+                document.getElementById('login-screen').style.transition = "1s ease-out";
+                document.getElementById('login-screen').style.transform = "translateY(-100vh)";
+                setTimeout(() => {
+                    document.getElementById('login-screen').style.display = "none";
+                }, 1000);
+            } else { alert("Only my Goddess 'momorara' can enter! 🤍"); }
+        }
+
+        let clicks = 0;
+        function startMiniGame(index) {
+            clicks = 0;
+            document.getElementById('frameSound').play();
+            document.getElementById('game-overlay').style.display = 'flex';
+            document.getElementById('game-box').style.display = 'block';
+            document.getElementById('envelope').style.display = 'none';
+            document.getElementById('letterText').style.display = 'none';
+            document.getElementById('letterText').innerText = compliments[index];
+            const heart = document.getElementById('heart-target');
+            heart.style.transform = "scale(1)";
+            heart.onclick = function() {
+                clicks++;
+                document.getElementById('heartSound').currentTime = 0;
+                document.getElementById('heartSound').play();
+                this.style.transform = `scale(${1 + clicks*0.15})`;
+                if(clicks >= 5) {
+                    document.getElementById('game-box').style.display = 'none';
+                    document.getElementById('envelope').style.display = 'block';
+                }
+            };
+        }
+        function openLetter() {
+            document.getElementById('letterSound').play();
+            document.getElementById('envelope').style.display = 'none';
+            document.getElementById('letterText').style.display = 'block';
+        }
+        function closeGame() { document.getElementById('game-overlay').style.display = 'none'; }
+    </script>
+</body>
+</html>
